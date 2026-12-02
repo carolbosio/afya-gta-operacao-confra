@@ -37,8 +37,8 @@ export function createApp(store: Store = new MemoryStore()) {
 
     if (demoHeader?.startsWith("Bearer RH-DEMO:")) {
       if (
-        process.env.CODESPACES !== "true" ||
-        process.env.NODE_ENV === "production" ||
+        (process.env.CODESPACES !== "true" &&
+         process.env.RH_DEMO_ENABLED !== "true") ||
         !demoPassword ||
         demoHeader !== "Bearer RH-DEMO:" + demoPassword
       ) {
