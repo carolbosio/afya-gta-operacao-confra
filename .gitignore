@@ -15,3 +15,7 @@ dist/
 backups/
 *.tsbuildinfo
 *.zip
+
+*.bak
+*.pre-*
+*.before-*
