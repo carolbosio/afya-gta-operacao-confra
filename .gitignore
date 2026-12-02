@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+coverage/
+.azure/
+
+# Protecao de credenciais e arquivos locais
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+backups/
+*.tsbuildinfo
+*.zip

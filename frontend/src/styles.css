@@ -1,0 +1,1037 @@
+:root { font-family: Inter, Arial, sans-serif; color: #f8f4ff; background: #09070f; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(circle at 80% 0%, rgba(185,74,255,.16), transparent 28rem), linear-gradient(135deg,#09070f 60%,#14091c); }
+button { border: 1px solid #d9a441; background: #d9a441; color: #15110a; border-radius: 8px; padding: 11px 14px; font-weight: 900; cursor: pointer; }
+button.secondary { background: transparent; color: #f5ddaa; }
+button.danger { border-color: #f05a91; background: transparent; color: #ff91b7; }
+button:disabled { opacity: .6; cursor: wait; }
+.shell { max-width: 1180px; margin: auto; padding: 22px; }
+.hero { text-align: center; padding: 24px 0 18px; border-bottom: 1px solid #33263d; }
+.eyebrow { color: #d9a441; letter-spacing: .18em; font-size: 11px; }
+.hero h1 { margin: 8px 0 0; font-size: clamp(44px,9vw,82px); line-height: .85; font-style: italic; letter-spacing: -.06em; }
+.hero h1 span { color: #f05a91; text-shadow: 0 0 24px rgba(240,90,145,.35); }
+.hero h2 { margin: 12px 0 4px; letter-spacing: .12em; }
+.hero p { color: #cbbad7; font-weight: 800; letter-spacing: .18em; font-size: 12px; }
+.agent-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 18px 0; }
+.agent-summary div { background: rgba(29,20,38,.9); border: 1px solid #463050; border-radius: 10px; padding: 12px; text-align: center; }
+.agent-summary small,.rank-row small { display: block; color: #aa96b7; margin-bottom: 5px; }
+.demo-banner { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; padding: 10px; border: 1px solid #d9a441; border-radius: 8px; color: #f5ddaa; background: rgba(217,164,65,.08); }
+.demo-banner strong { color: #d9a441; letter-spacing: .12em; }
+.progress-block { margin: 14px 0; }
+.progress-block > div:first-child { display:flex; justify-content:space-between; color:#cbbad7; margin-bottom:6px; }
+.progress-track { height:8px; border-radius:20px; overflow:hidden; background:#33263d; }
+.progress-track span { display:block;height:100%;background:linear-gradient(90deg,#7f2eab,#f05a91,#d9a441); }
+.bonus { color:#82e3a5!important; min-height:0!important; font-weight:800; }
+.tabs { display: flex; gap: 8px; margin: 16px 0; }
+.tabs button { flex: 1; background: transparent; color: #cbbad7; border-color: #463050; }
+.tabs button.active { background: #7f2eab; color: white; border-color: #c269ef; }
+.grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.scene-card,.panel,.ranking,.evidence-row { background: rgba(20,14,27,.94); border: 1px solid #3e2b49; border-radius: 12px; box-shadow: 0 16px 45px rgba(0,0,0,.18); }
+.scene-card { padding: 16px; }
+.scene-head { display: flex; justify-content: space-between; color: #d9a441; font-size: 12px; font-weight: 900; }
+.scene-head em { color: #f5a4c4; border: 1px solid #8a3d64; border-radius: 20px; padding: 3px 8px; }
+.scene-card h3 { margin: 12px 0 6px; }
+.scene-card p { color: #cbbad7; min-height: 42px; }
+.preview { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid #4d3858; }
+.actions { display: flex; gap: 8px; margin-top: 10px; }
+.actions button { flex: 1; }
+.status { display: inline-block; border-radius: 20px; padding: 5px 9px; font-size: 12px; font-weight: 900; }
+.status.pending { color: #ffd875; background: #4a3a13; }
+.status.approved { color: #82e3a5; background: #173e29; }
+.status.rejected { color: #ff91b7; background: #4a1830; }
+.reason,.message { color: #ff91b7 !important; min-height: 0 !important; }
+.panel { padding: 24px; text-align: center; }
+.ranking { overflow: hidden; }
+.rank-row { display: grid; grid-template-columns: 60px 1fr 100px; align-items: center; padding: 16px; border-bottom: 1px solid #33263d; }
+.rank-row > strong:last-child { text-align: right; color: #d9a441; }
+.admin-tools { display:flex; justify-content:space-between; align-items:center; }
+.evidence-row { display:grid; grid-template-columns:120px 1fr auto; gap:14px; align-items:center; padding:10px; margin-bottom:10px; }
+.evidence-row img { width:120px;height:90px;object-fit:cover;border-radius:8px; }
+.review-actions { display:flex; gap:8px; }
+@media (max-width: 700px) {
+  .shell { padding: 12px; }
+  .grid { grid-template-columns: 1fr; }
+  .hero { padding-top: 16px; }
+  .evidence-row { grid-template-columns:92px 1fr; }
+  .evidence-row img { width:92px;height:92px; }
+  .review-actions { grid-column:1/-1; }
+  .review-actions button { flex:1; }
+}
+
+/* AFYA GTA - VICE CITY NEON */
+
+:root {
+  --neon-pink: #ff299d;
+  --neon-blue: #00e5ff;
+  --neon-orange: #ffab52;
+  --neon-purple: #a855f7;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 15% 0%, #641c65 0%, transparent 45%),
+    radial-gradient(ellipse at 90% 20%, #31156d 0%, transparent 40%),
+    linear-gradient(160deg, #10091e, #080611 80%);
+  background-attachment: fixed;
+}
+
+.hero {
+  position: relative;
+  padding: 45px 12px 35px;
+  border-bottom: 2px solid #ff299d;
+  background: linear-gradient(180deg,
+    rgba(255,91,125,.12), transparent);
+  box-shadow: 0 18px 35px -25px #ff299d;
+}
+
+.eyebrow {
+  color: #ffab52;
+  font-weight: 900;
+  letter-spacing: .25em;
+}
+
+.hero h1 {
+  font-family: Impact, 'Arial Black', sans-serif;
+  font-size: clamp(65px, 13vw, 130px);
+  letter-spacing: -.04em;
+  text-shadow: 0 0 25px #ff299d;
+}
+
+.hero h1 span {
+  color: #ff65b8;
+  background: linear-gradient(180deg,
+    #ffdc9e, #ff299d 65%, #b329e8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 15px #ff299d);
+}
+
+.hero h2 {
+  font-family: Impact, 'Arial Black', sans-serif;
+  font-size: clamp(24px, 5vw, 42px);
+  color: #fff;
+  text-shadow: 0 0 12px #ff299d;
+  letter-spacing: .10em;
+}
+
+.hero p {
+  color: #00e5ff;
+  text-shadow: 0 0 10px #00e5ff;
+}
+
+.agent-summary div {
+  background: linear-gradient(145deg, #2b143d, #120b20);
+  border: 1px solid #a855f7;
+  border-radius: 5px;
+  box-shadow: inset 0 0 20px #a855f71a,
+    0 0 15px #a855f722;
+}
+
+.agent-summary small {
+  color: #ff9fd7;
+  font-weight: 900;
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+
+.agent-summary strong {
+  font-family: Impact, 'Arial Black', sans-serif;
+  font-size: clamp(18px, 4vw, 30px);
+  color: #fff;
+  text-shadow: 0 0 10px #ff299d;
+}
+
+.progress-track {
+  height: 12px;
+  background: #30143e;
+  border: 1px solid #a855f7;
+}
+
+.progress-track span {
+  background: linear-gradient(90deg,
+    #a855f7, #ff299d, #ffab52);
+  box-shadow: 0 0 15px #ff299d;
+  transition: width .5s ease;
+}
+
+.tabs button {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  border: 1px solid #a855f7;
+}
+
+.tabs button.active {
+  background: linear-gradient(120deg,
+    #a91c81, #7425ba);
+  border-color: #ff299d;
+  box-shadow: 0 0 18px #ff299d55;
+}
+
+.scene-card {
+  --accent: #ff299d;
+  position: relative;
+  overflow: hidden;
+  padding: 22px;
+  background: linear-gradient(145deg,
+    #281333, #100b1d 75%);
+  border: 1px solid var(--accent);
+  border-top: 4px solid var(--accent);
+  border-radius: 6px 20px 6px 20px;
+  box-shadow: 0 0 18px #a855f722;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.scene-card:nth-child(2n) {
+  --accent: #00e5ff;
+}
+
+.scene-card:nth-child(3n) {
+  --accent: #ffab52;
+}
+
+.scene-card:nth-child(4n) {
+  --accent: #a855f7;
+}
+
+.scene-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 25px var(--accent);
+}
+
+.scene-head {
+  color: var(--accent);
+  letter-spacing: .14em;
+  font-size: 14px;
+}
+
+.scene-card h3 {
+  font-family: Impact, 'Arial Black', sans-serif;
+  text-transform: uppercase;
+  font-size: clamp(24px, 5vw, 34px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: .02em;
+  text-shadow: 2px 3px #000;
+}
+
+.scene-card p {
+  color: #e0d2ec;
+  line-height: 1.5;
+}
+
+button {
+  background: linear-gradient(110deg,
+    #ff299d, #c528a7);
+  border: 1px solid #ff74c3;
+  color: white;
+  text-transform: uppercase;
+  border-radius: 5px;
+  box-shadow: 0 0 12px #ff299d33;
+  transition: filter .2s, transform .2s;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.2);
+}
+
+button.secondary {
+  background: #140c25;
+  color: #00e5ff;
+  border-color: #00e5ff;
+}
+
+button.danger {
+  background: transparent;
+  color: #ff91b7;
+  border-color: #ff91b7;
+}
+
+.status.approved {
+  color: #39ff88;
+  box-shadow: 0 0 12px #39ff8833;
+}
+
+.status.pending {
+  color: #ffe45c;
+}
+
+.rank-row:nth-child(1) {
+  background: linear-gradient(90deg,
+    #ffab5222, transparent);
+}
+
+.rank-row > strong:last-child {
+  color: #00e5ff;
+  text-shadow: 0 0 8px #00e5ff66;
+}
+
+@media (max-width: 700px) {
+  .hero { padding: 30px 5px; }
+  .scene-card { padding: 18px; }
+  .agent-summary { gap: 6px; }
+  .agent-summary div { padding: 10px 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+  }
+}
+
+
+.hero .game-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.afya-neon {
+  width: clamp(130px, 30vw, 280px);
+  height: auto;
+  filter: drop-shadow(0 0 5px #ff299d)
+          drop-shadow(0 0 15px #ff299d)
+          drop-shadow(0 0 30px #ff299d88);
+}
+
+@media (max-width: 700px) {
+  .hero .game-brand {
+    gap: 12px;
+  }
+}
+
+/* VICE CITY ART PACK v1 */
+.shell:has(.agent-summary) .hero {
+  isolation:isolate; overflow:hidden; border-radius:16px 16px 0 0;
+  padding:26px 12px 22px;
+  background:linear-gradient(90deg,#10091e00 0%,#10091ecc 33%,#10091ef5 47%,#10091ecc 67%,#10091e00 100%),url('/images/city-left.webp') left center / 48% 100% no-repeat,url('/images/city-right.webp') right center / 48% 100% no-repeat,#10091e;
+}
+.shell:has(.agent-summary) .hero h1 {font-size:clamp(54px,9vw,104px);}
+.shell:has(.agent-summary) .afya-neon {width:clamp(115px,24vw,230px);filter:drop-shadow(0 0 4px #ff8bcf) drop-shadow(0 0 12px #ff299d);}
+.shell:has(.agent-summary) .hero h2 {font-style:italic; font-size:clamp(24px,4vw,40px);}
+.agent-summary div {position:relative;overflow:hidden;min-width:0;border-width:2px;background:linear-gradient(120deg,#421044,#17102b 70%);}
+.agent-summary div::before {display:block;font-size:27px;line-height:1.1;margin-bottom:5px;color:#ff7bc9;text-shadow:0 0 12px #ff299d;}
+.agent-summary div:nth-child(1)::before {content:'♠';}
+.agent-summary div:nth-child(2)::before {content:'☆';color:#ffca65;}
+.agent-summary div:nth-child(3)::before {content:'◎';color:#00e5ff;}
+.agent-summary div:nth-child(2) {border-color:#ff70c8;}
+.agent-summary div:nth-child(3) {border-color:#00cbe8;}
+.agent-summary strong {overflow-wrap:anywhere;}
+.tabs button.active {background:linear-gradient(100deg,#a80c70,#c82268);border-color:#ff7dc7;}
+.tabs button:nth-child(2)::before {content:'🏆';margin-right:8px;}
+.scene-card {padding:16px;display:flex;flex-direction:column;}
+.scene-card::before {content:'';display:block;min-height:105px;aspect-ratio:4/1;background:linear-gradient(0deg,#10091e33,transparent),var(--mission-art) center / cover no-repeat;border-radius:8px;margin-bottom:14px;border:1px solid var(--accent,#ff299d);}
+.scene-card:nth-child(1){--mission-art:url('/images/missions/01.webp');}
+.scene-card:nth-child(2){--mission-art:url('/images/missions/02.webp');}
+.scene-card:nth-child(3){--mission-art:url('/images/missions/03.webp');}
+.scene-card:nth-child(4){--mission-art:url('/images/missions/04.webp');}
+.scene-card:nth-child(5){--mission-art:url('/images/missions/05.webp');}
+.scene-card:nth-child(6){--mission-art:url('/images/missions/06.webp');}
+.scene-card:nth-child(7){--mission-art:url('/images/missions/07.webp');}
+.scene-card:nth-child(8){--mission-art:url('/images/missions/08.webp');}
+.scene-head span {background:var(--accent,#ff299d);color:#14091e;padding:6px 13px;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);}
+.scene-card .status {align-self:flex-start;}
+.scene-card .actions {flex-wrap:wrap;}
+.scene-card .actions button {min-height:44px;}
+.rank-row:nth-child(1){border-left:4px solid #ffca65;}
+.rank-row:nth-child(2){border-left:4px solid #c5d8f0;}
+.rank-row:nth-child(3){border-left:4px solid #e68c65;}
+@media(max-width:700px){
+ .shell:has(.agent-summary) .hero {padding:22px 5px 16px;background-size:auto,65% 100%,65% 100%,auto;}
+ .agent-summary div::before {font-size:20px;}
+ .agent-summary strong {font-size:clamp(15px,4vw,23px);}
+ .demo-banner {flex-wrap:wrap;text-align:center;font-size:12px;}
+ .scene-card::before {min-height:90px;}
+}
+
+/* AFYA GTA - ACABAMENTO VISUAL */
+
+.grid {
+  align-items: start;
+  gap: 18px;
+}
+
+.scene-card {
+  padding: 16px;
+  min-height: 0;
+  gap: 4px;
+}
+
+.scene-card::before {
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  background-position: center top;
+  background-size: contain;
+  background-color: #170c26;
+  margin-bottom: 10px;
+}
+
+.scene-card h3 {
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.15;
+  margin: 10px 0 4px;
+}
+
+.scene-card p {
+  min-height: 0;
+  line-height: 1.5;
+  margin: 6px 0 12px;
+}
+
+.scene-card .actions {
+  margin-top: 10px;
+}
+
+.scene-card .actions button {
+  font-size: 12px;
+  min-height: 46px;
+}
+
+.scene-card .actions input ~ button:not(.secondary)::before {
+  content: '📷';
+  margin-right: 8px;
+}
+
+.scene-card .actions button.secondary::before {
+  content: '▧';
+  margin-right: 8px;
+  font-size: 18px;
+}
+
+.status.pending {
+  color: #ffd875;
+  background: #403311;
+  border: 1px solid #b88c28;
+}
+
+.scene-card:not(:has(.preview)) .status.pending {
+  color: #00e5ff;
+  background: #092e40;
+  border-color: #00a5c7;
+}
+
+.status.approved {
+  color: #4dff9a;
+  background: #103b28;
+  border: 1px solid #4dff9a;
+}
+
+.status.rejected {
+  color: #ff577e;
+  background: #401326;
+  border: 1px solid #ff577e;
+}
+
+.progress-track {
+  height: 13px;
+  border: 1px solid #a646db;
+  background: #21112f;
+}
+
+.progress-track span {
+  background: linear-gradient(90deg,
+    #8428ff, #ff299d, #ffb15c);
+  box-shadow: 0 0 14px #ff299d;
+}
+
+.agent-summary div:nth-child(2)::before {
+  content: '★';
+  color: #ffca65;
+  font-size: 32px;
+}
+
+.agent-summary div:nth-child(3)::before {
+  content: '◎';
+  font-size: 32px;
+  color: #00e5ff;
+}
+
+.tabs button.active {
+  background: linear-gradient(110deg,
+    #ff168c, #ad168f);
+  box-shadow: 0 0 15px #ff299d44;
+}
+
+@media (max-width: 700px) {
+  .grid {
+    gap: 14px;
+  }
+
+  .scene-card {
+    padding: 12px;
+  }
+
+  .scene-card::before {
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+
+  .scene-card h3 {
+    font-size: 24px;
+  }
+
+  .scene-card p {
+    font-size: 14px;
+  }
+
+  .agent-summary {
+    gap: 6px;
+  }
+
+  .agent-summary div {
+    padding: 10px 5px;
+  }
+
+  .agent-summary small {
+    font-size: 10px;
+  }
+
+  .agent-summary strong {
+    font-size: clamp(14px, 4vw, 21px);
+  }
+
+  .tabs button {
+    font-size: 11px;
+    padding: 12px 5px;
+  }
+}
+
+
+/* AFYA GTA - NEON HUD FINAL */
+
+/* PAINEIS COM SILHUETAS TROPICAIS */
+
+.agent-summary div {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 16px 10px;
+  background: linear-gradient(135deg,
+    #421344, #170d2b 75%);
+}
+
+.agent-summary div::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .65;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 150'%3E%3Cg fill='%23070412'%3E%3Cpath d='M75 150 Q98 80 65 30 L71 27 Q110 80 87 150Z'/%3E%3Cpath d='M68 32 Q25 -5 4 35 Q38 18 68 32 M68 32 Q42 -15 22 0 Q50 7 68 32 M68 32 Q82 -12 111 3 Q89 13 68 32 M68 32 Q108 9 120 47 Q95 29 68 32 M68 32 Q27 32 32 72 Q48 45 68 32 M68 32 Q105 40 105 75 Q88 45 68 32Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: auto 110%;
+}
+
+/* CONFIGURACAO DOS ICONES */
+
+.agent-summary div::before {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 10px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+/* AGENTE SECRETO - CHAPEU E OCULOS */
+
+.agent-summary div:nth-child(1)::before {
+  content: '';
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ff54b5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 26H56 M16 25L22 7H42L48 25 M14 31L18 43H28L32 34L36 43H46L50 31Z M22 49L32 58L42 49'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 0 6px #ff299d);
+}
+
+/* ESTRELA DE PONTUACAO */
+
+.agent-summary div:nth-child(2)::before {
+  content: '';
+  width: 48px;
+  height: 48px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffcf65' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M32 4L40 23L61 25L45 39L50 60L32 49L14 60L19 39L3 25L24 23Z'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 0 7px #ffb52e);
+}
+
+/* ALVO DAS CENAS */
+
+.agent-summary div:nth-child(3)::before {
+  content: '';
+  width: 48px;
+  height: 48px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%2300e5ff' stroke-width='3'%3E%3Ccircle cx='32' cy='32' r='25'/%3E%3Ccircle cx='32' cy='32' r='16'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3Cpath d='M32 0V14M32 50V64M0 32H14M50 32H64'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 0 7px #00e5ff);
+}
+
+/* MINHA MISSAO - ROSA NEON */
+
+.tabs button:first-child.active {
+  background: linear-gradient(110deg,
+    #ff008c, #e800a8, #ad16ce);
+  border: 1px solid #ff8ed2;
+  color: #fff;
+  box-shadow:
+    0 0 16px #ff008c66,
+    inset 0 0 12px #ff9ad533;
+  text-shadow: 0 0 8px #ffffff55;
+}
+
+/* RANKING - TROFEU AZUL NEON */
+
+.tabs button:nth-child(2) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #00e5ff;
+  border-color: #00a8c8;
+  background: #100d23;
+}
+
+.tabs button:nth-child(2)::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  margin: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%2300e5ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3H23V12C23 17 20 20 16 20C12 20 9 17 9 12Z M9 6H3V10C3 15 6 17 11 17 M23 6H29V10C29 15 26 17 21 17 M16 20V27 M9 29H23'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 5px #00e5ff);
+}
+
+.tabs button:nth-child(2).active {
+  background: #06384b;
+  box-shadow: 0 0 18px #00e5ff55;
+  border-color: #00e5ff;
+}
+
+/* BARRA DE PROGRESSO ILUMINADA */
+
+.progress-track {
+  height: 17px;
+  border-radius: 30px;
+  border: 1px solid #c253ff;
+  background: #261238;
+  box-shadow:
+    0 0 10px #a72aff44,
+    inset 0 0 6px #a72aff33;
+}
+
+.progress-track span {
+  border-radius: 30px;
+  background: linear-gradient(90deg,
+    #7828ff, #ff008c, #ff74bd, #ffb35c);
+  box-shadow: 0 0 16px #ff299d;
+  transition: width .5s ease;
+}
+
+.progress-block > div:first-child strong {
+  color: #ff8ed2;
+  text-shadow: 0 0 8px #ff299d;
+}
+
+/* AJUSTES PARA CELULAR */
+
+@media (max-width: 700px) {
+  .agent-summary div {
+    padding: 12px 5px;
+  }
+
+  .agent-summary div:nth-child(n)::before {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 8px;
+  }
+
+  .agent-summary div::after {
+    opacity: .4;
+  }
+
+  .tabs button:nth-child(2)::before {
+    width: 18px;
+    height: 18px;
+  }
+
+  .tabs button:nth-child(2) {
+    gap: 5px;
+  }
+
+  .progress-track {
+    height: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-track span {
+    transition: none;
+  }
+}
+
+
+/* RH DEMO LOGIN */
+
+.rh-demo-password {
+  display: block;
+  width: min(100%, 380px);
+  margin: 22px auto;
+  padding: 16px;
+  border: 1px solid #00e5ff;
+  border-radius: 8px;
+  background: #130b22;
+  color: #fff;
+  font-size: 16px;
+  outline: none;
+  box-shadow: 0 0 12px #00e5ff33;
+}
+
+.rh-demo-password:focus {
+  box-shadow: 0 0 18px #00e5ff88;
+}
+
+.admin-login button {
+  background: linear-gradient(110deg,
+    #ff008c, #c51aa9);
+  box-shadow: 0 0 18px #ff299d66;
+}
+
+
+/* AFYA GTA - CENTRAL DE OPERACOES RH */
+
+.rh-shell .hero {
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  padding: 26px 12px 22px;
+  background:
+    linear-gradient(90deg,
+      #10091e00 0%,
+      #10091ecc 33%,
+      #10091ef5 47%,
+      #10091ecc 67%,
+      #10091e00 100%),
+    url('/images/city-left.webp') left center / 48% 100% no-repeat,
+    url('/images/city-right.webp') right center / 48% 100% no-repeat,
+    #10091e;
+}
+
+.rh-shell .hero h1 {
+  font-size: clamp(54px, 9vw, 104px);
+}
+
+.rh-shell .afya-neon {
+  width: clamp(115px, 24vw, 230px);
+}
+
+.rh-shell .hero h2 {
+  font-style: italic;
+  font-size: clamp(24px, 4vw, 40px);
+}
+
+.rh-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0;
+}
+
+.rh-heading h3 {
+  color: #fff;
+  font-size: clamp(22px, 3vw, 34px);
+  margin: 0;
+}
+
+.rh-heading p {
+  color: #00e5ff;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+.rh-heading small {
+  color: #ffca65;
+}
+
+.rh-exit {
+  color: #ff5478;
+  background: #291021;
+  border: 1px solid #ff5478;
+}
+
+.rh-indicators {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.rh-indicator {
+  --hud: #00e5ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 10px;
+  border: 1px solid var(--hud);
+  border-radius: 12px;
+  background: linear-gradient(145deg,
+    #32143f, #110b20);
+  box-shadow: 0 0 14px color-mix(
+    in srgb, var(--hud) 22%, transparent);
+}
+
+.rh-indicator.yellow { --hud: #ffca65; }
+.rh-indicator.green { --hud: #43ff93; }
+.rh-indicator.red { --hud: #ff5478; }
+
+.rh-indicator-icon {
+  font-size: 36px;
+  color: var(--hud);
+  text-shadow: 0 0 12px var(--hud);
+}
+
+.rh-indicator strong {
+  color: #fff;
+  font-size: 42px;
+}
+
+.rh-indicator small {
+  color: var(--hud);
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.rh-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+
+.rh-toolbar h3 {
+  flex: 1;
+  color: #fff;
+  font-size: 24px;
+}
+
+.rh-toolbar button {
+  color: #00e5ff;
+  background: #102334;
+  border: 1px solid #00e5ff;
+}
+
+.rh-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.rh-tabs button {
+  --tab-color: #00e5ff;
+  background: #160e25;
+  color: var(--tab-color);
+  border: 1px solid var(--tab-color);
+  border-radius: 8px;
+  min-height: 48px;
+}
+
+.rh-tabs .pending { --tab-color: #ffca65; }
+.rh-tabs .approved { --tab-color: #43ff93; }
+.rh-tabs .rejected { --tab-color: #ff5478; }
+
+.rh-tabs button.active {
+  background: var(--tab-color);
+  color: #10091e;
+  box-shadow: 0 0 16px var(--tab-color);
+}
+
+.rh-empty {
+  text-align: center;
+  padding: 45px 20px;
+  border: 1px dashed #72408f;
+  border-radius: 12px;
+  background: #160e25;
+}
+
+.rh-empty > span {
+  font-size: 48px;
+  color: #00e5ff;
+}
+
+.rh-empty small {
+  color: #b6a3c8;
+}
+
+.rh-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.rh-evidence-card {
+  padding: 16px;
+  border: 1px solid #00e5ff;
+  border-radius: 12px;
+  background: #1b102c;
+  box-shadow: 0 0 12px #00e5ff22;
+}
+
+.rh-evidence-info small {
+  color: #00e5ff;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+.rh-evidence-info h3 {
+  margin: 8px 0;
+  color: #fff;
+}
+
+.rh-evidence-info p {
+  color: #bbaacb;
+  font-size: 12px;
+}
+
+.rh-photo {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #6d428d;
+  border-radius: 8px;
+  background: #0c0716;
+}
+
+.rh-photo img {
+  display: block;
+  width: 100%;
+  height: 260px;
+  object-fit: contain;
+}
+
+.rh-photo span {
+  display: block;
+  padding: 10px;
+  font-size: 10px;
+  color: #00e5ff;
+}
+
+.rh-review {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.rh-review .rh-approve {
+  color: #43ff93;
+  background: #103b28;
+  border: 1px solid #43ff93;
+  box-shadow: 0 0 10px #43ff9333;
+}
+
+.rh-review .rh-reject {
+  color: #ff5478;
+  background: #401326;
+  border: 1px solid #ff5478;
+  box-shadow: 0 0 10px #ff547833;
+}
+
+.rh-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #05020aef;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+.rh-lightbox img {
+  max-width: 95vw;
+  max-height: 85vh;
+  object-fit: contain;
+}
+
+.rh-lightbox button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: #d90085;
+  color: #fff;
+}
+
+@media (max-width: 1000px) {
+  .rh-evidence-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .rh-indicators,
+  .rh-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rh-indicators { gap: 10px; }
+
+  .rh-indicator { padding: 16px 8px; }
+
+  .rh-indicator strong { font-size: 32px; }
+
+  .rh-indicator small { font-size: 11px; }
+
+  .rh-evidence-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rh-toolbar h3 { font-size: 20px; }
+  .rh-photo img { height: 280px; }
+}
+
+
+/* AFYA GTA - CORRECAO DOS BANNERS */
+
+.scene-card::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 4.3 / 1 !important;
+  flex: 0 0 auto !important;
+  padding: 0 !important;
+  background-image: var(--mission-art) !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 700px) {
+  .scene-card::before {
+    aspect-ratio: 4.3 / 1 !important;
+    min-height: 0 !important;
+  }
+}
+
+
+/* STATUS PENDENTE - ACABAMENTO FINAL */
+
+.scene-card .status.not-submitted {
+  display: inline-flex !important;
+  align-self: flex-start;
+  color: #b6c0d1 !important;
+  background: #242938 !important;
+  border: 1px solid #78859b !important;
+  border-radius: 20px;
+  padding: 7px 13px;
+  font-weight: 800;
+}
+
