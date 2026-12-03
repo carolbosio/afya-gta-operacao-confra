@@ -16,7 +16,7 @@ function Header() {
   </header>;
 }
 
-function AgentView({ token }: { token: string }) {
+function AgentView({ token, onInvalidToken }: { token: string; onInvalidToken: () => void }) {
   const [mission, setMission] = useState<Mission | null>(null);
   const [ranking, setRanking] = useState<any[]>([]);
   const [error, setError] = useState("");
@@ -24,7 +24,15 @@ function AgentView({ token }: { token: string }) {
 
   async function load() {
     try {
-      const currentMission = await api("/agent/mission", {}, token);
+      const currentMission = await api("/agent/mission", {}, token).catch((e: any) => {
+        if (e.status === 401) {
+          onInvalidToken();
+          return null;
+        }
+        throw e;
+      });
+
+      if (!currentMission) return;
       setMission(currentMission);
 
       if (currentMission.agent.isDemo) {
@@ -921,7 +929,8 @@ export default function App() {
       location.pathname === "/demo" ||
       params.get("demo") === "colaborador"
     ) {
-      return "DEMO-AGENTE-TESTE";
+      window.history.replaceState({}, "", "/");
+      return localStorage.getItem("afya-agent-token") || "";
     }
 
     const recoveredToken =
@@ -942,7 +951,11 @@ export default function App() {
   }
 
   if (token) {
-    return <AgentView token={token} />;
+    return <AgentView token={token} onInvalidToken={() => {
+      localStorage.removeItem("afya-agent-token");
+      window.history.replaceState({}, "", "/");
+      setToken("");
+    }} />;
   }
 
   return <RegistrationView onRegistered={setToken} />;
