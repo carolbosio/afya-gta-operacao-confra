@@ -830,7 +830,9 @@ function RegistrationView({ onRegistered }: {
           CENTRAL DE RECRUTAMENTO
         </div>
 
-        <h2>ESCOLHA SUA IDENTIDADE SECRETA</h2>
+        <h2>{loading ? "CENTRAL DE OPERAÇÕES" :
+          open ? "ESCOLHA SUA IDENTIDADE SECRETA" :
+          "AGUARDE O INÍCIO DA OPERAÇÃO"}</h2>
 
         <p>
           Uma nova identidade. Oito missões.
@@ -840,7 +842,6 @@ function RegistrationView({ onRegistered }: {
         {loading ? <p>Carregando agentes...</p> :
 
           !open ? <p className="recruitment-notice">
-            AGUARDE O INÍCIO DA OPERAÇÃO.
             As inscrições ainda não estão abertas.
           </p> :
 
