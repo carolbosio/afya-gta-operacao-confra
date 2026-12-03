@@ -588,12 +588,29 @@ export function createApp(store: Store = new MemoryStore()) {
 
   app.get("/api/evidence/:id/image", async (req, res, next) => {
     try {
-      const evidence = (await store.listEvidence()).find(e => e.id === req.params.id);
+      const evidenceId = String(req.params.id);
+
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(evidenceId)) {
+        return res.status(400).json({ error: "Invalid evidence ID" });
+      }
+
+      const evidence = store instanceof SupabaseStore
+        ? await store.getEvidence(evidenceId)
+        : (await store.listEvidence()).find(e => e.id === evidenceId);
       if (!evidence) return res.status(404).json({ error: "Evidence not found" });
       const agentToken = req.headers["x-agent-token"];
       let allowed = false;
-      if (typeof agentToken === "string") allowed = (await store.getAgentByToken(agentToken))?.id === evidence.agentId;
-      if (process.env.NODE_ENV === "test") allowed = true;
+      if (typeof agentToken === "string") {
+        const agent = await store.getAgentByToken(agentToken);
+
+        allowed = Boolean(
+          agent &&
+          agent.active &&
+          agent.id === evidence.agentId &&
+          (!agent.isDemo ||
+            process.env.RH_DEMO_ENABLED === "true")
+        );
+      }
       if (!allowed) {
         await verifyRh(req, res, () => {
           allowed = !(req as any).rhDemo ||

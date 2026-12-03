@@ -230,6 +230,17 @@ export class SupabaseStore implements Store {
     return result;
   }
 
+  async getEvidence(id: string): Promise<Evidence | undefined> {
+    const { data, error } = await this.db
+      .from("evidence")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    return data ? mapEvidence(data) : undefined;
+  }
+
   async submitEvidence(
     agentId: string,
     sceneNumber: number,
