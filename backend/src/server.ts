@@ -162,6 +162,15 @@ export function createApp(store: Store = new MemoryStore()) {
     if (typeof token !== "string") return res.status(401).json({ error: "Agent token required" });
     store.getAgentByToken(token).then(agent => {
       if (!agent) return res.status(401).json({ error: "Invalid or disabled agent token" });
+      if (
+        agent.isDemo &&
+        process.env.RH_DEMO_ENABLED !== "true"
+      ) {
+        return res.status(403).json({
+          error: "Modo de demonstracao desativado."
+        });
+      }
+
       (req as any).agent = agent;
       next();
     }).catch(next);
@@ -174,6 +183,12 @@ export function createApp(store: Store = new MemoryStore()) {
   });
 
   app.get("/api/demo/access", async (_req, res) => {
+    if (process.env.RH_DEMO_ENABLED !== "true") {
+      return res.status(403).json({
+        error: "Modo de demonstracao desativado."
+      });
+    }
+
     const origin = config.corsOrigin || "http://localhost:5173";
     const missionUrl = `${origin}/mission?token=DEMO-AGENTE-TESTE`;
     res.json({
