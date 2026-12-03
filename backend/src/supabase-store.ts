@@ -20,7 +20,9 @@ function mapAgent(row: any): Agent {
     active: row.active,
     color: row.color,
     createdAt: row.created_at,
-    isDemo: row.is_demo
+    isDemo: row.is_demo,
+    realName: row.real_name ?? undefined,
+    registeredAt: row.registered_at ?? undefined
   };
 }
 
@@ -43,6 +45,83 @@ function mapEvidence(row: any): Evidence {
 
 export class SupabaseStore implements Store {
   private db = getSupabase();
+
+
+  async availableCodenames(): Promise<string[]> {
+    const { data, error } = await this.db
+      .from("agent_codenames")
+      .select("codename")
+      .order("codename");
+
+    if (error) throw new Error(error.message);
+
+    const agents = await this.listAgents();
+    const used = new Set(
+      agents.map(a => a.codename.toLowerCase())
+    );
+
+    return (data ?? [])
+      .map(row => row.codename)
+      .filter(name => !used.has(name.toLowerCase()));
+  }
+
+  async registerAgent(
+    realName: string,
+    codename: string
+  ): Promise<Agent> {
+    const { data, error } = await this.db.rpc(
+      "register_agent",
+      {
+        p_real_name: realName,
+        p_codename: codename
+      }
+    );
+
+    if (error) throw new Error(error.message);
+
+    return mapAgent(
+      Array.isArray(data) ? data[0] : data
+    );
+  }
+
+
+  async recoverAgentAccess(id: string): Promise<string> {
+    const { data, error } = await this.db.rpc(
+      "recover_agent_access",
+      { p_agent_id: id }
+    );
+
+    if (error) throw new Error(error.message);
+
+    return String(data);
+  }
+
+
+  async getRegistrationStatus(): Promise<boolean> {
+    const { data, error } = await this.db
+      .from("event_settings")
+      .select("registration_open")
+      .eq("id", 1)
+      .single();
+
+    if (error) throw new Error(error.message);
+
+    return data.registration_open === true;
+  }
+
+  async setRegistrationStatus(open: boolean): Promise<void> {
+    const { error } = await this.db
+      .from("event_settings")
+      .update({
+        registration_open: open,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", 1)
+      .select("id")
+      .single();
+
+    if (error) throw new Error(error.message);
+  }
 
   async listAgents(): Promise<Agent[]> {
     const { data, error } = await this.db
@@ -227,24 +306,59 @@ export class SupabaseStore implements Store {
     };
   }
 
-  async ranking(): Promise<AgentSummary[]> {
-    const agents = await this.listAgents();
 
-    const summaries = await Promise.all(
-      agents.map(agent => this.summary(agent.id))
-    );
+  async ranking(): Promise<AgentSummary[]> {
+    const [agents, evidence] = await Promise.all([
+      this.listAgents(),
+      this.listEvidence({ status: "approved" })
+    ]);
+
+    const grouped = new Map<string, Evidence[]>();
+
+    for (const item of evidence) {
+      if (!item.active) continue;
+
+      const items = grouped.get(item.agentId) || [];
+      items.push(item);
+      grouped.set(item.agentId, items);
+    }
+
+    const summaries: AgentSummary[] = agents.map(agent => {
+      const approved = (grouped.get(agent.id) || [])
+        .sort((a, b) =>
+          (a.reviewedAt || "").localeCompare(b.reviewedAt || "")
+        );
+
+      const approvedCount = approved.length;
+
+      const score = approvedCount === 0
+        ? 0
+        : 10 + Math.max(0, approvedCount - 1) * 2;
+
+      const completionBonus = approvedCount === 8 ? 20 : 0;
+
+      return {
+        agent,
+        approvedCount,
+        score: score + completionBonus,
+        completionBonus,
+        progress: (approvedCount / 8) * 100,
+        completedAt: approvedCount === 8
+          ? approved.at(-1)?.reviewedAt
+          : undefined,
+        evidence: []
+      };
+    });
 
     return summaries.sort((a, b) =>
       b.score - a.score ||
-      (
-        a.completedAt && b.completedAt
-          ? a.completedAt.localeCompare(b.completedAt)
-          : a.completedAt
-            ? -1
-            : b.completedAt
-              ? 1
-              : a.agent.codename.localeCompare(b.agent.codename)
-      )
+      (a.completedAt && b.completedAt
+        ? a.completedAt.localeCompare(b.completedAt)
+        : a.completedAt
+          ? -1
+          : b.completedAt
+            ? 1
+            : a.agent.codename.localeCompare(b.agent.codename))
     );
   }
 

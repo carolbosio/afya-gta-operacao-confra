@@ -1035,3 +1035,90 @@ button.danger {
   font-weight: 800;
 }
 
+
+/* RECUPERACAO DE ACESSO */
+
+.rh-recover-button {
+  display: block;
+  margin-top: 12px;
+  padding: 9px;
+  font-size: 10px;
+  background: #21112e;
+  color: #39e5f5;
+  border: 1px solid #39e5f5;
+  border-radius: 7px;
+}
+
+.recovery-panel {
+  width: min(90vw, 400px);
+  padding: 24px;
+  text-align: center;
+  background: #171021;
+  border: 2px solid #39e5f5;
+  border-radius: 16px;
+}
+
+.recovery-panel img {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  margin: 20px auto;
+  border: 10px solid white;
+  border-radius: 8px;
+}
+
+.recovery-panel button {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+
+
+/* CENTRAL DE RECRUTAMENTO */
+
+.registration-control {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid #ff299d;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #21112e, #100b19);
+}
+
+.registration-control h3 {
+  color: #ff299d;
+  letter-spacing: 2px;
+}
+
+.registration-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  text-align: center;
+  margin: 20px 0;
+}
+
+.registration-numbers strong {
+  display: block;
+  font-size: 30px;
+  color: #39e5f5;
+}
+
+.registration-numbers small {
+  font-size: 10px;
+}
+
+.registration-open {
+  color: #65e89b;
+  font-weight: bold;
+}
+
+.registration-closed {
+  color: #ff7777;
+  font-weight: bold;
+}
+
+.registration-control button {
+  width: 100%;
+  margin-top: 12px;
+}
+

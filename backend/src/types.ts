@@ -15,6 +15,8 @@ export interface Agent {
   color: "Amarelo" | "Verde" | "Vermelho" | "Azul" | "Branco";
   createdAt: string;
   isDemo?: boolean;
+  realName?: string;
+  registeredAt?: string;
 }
 
 export interface Evidence {

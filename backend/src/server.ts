@@ -1,3 +1,4 @@
+import { randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { resolve as resolvePath } from "node:path";
 import { fileURLToPath as localFileURLToPath } from "node:url";
 import express from "express";
@@ -26,9 +27,107 @@ export function createApp(store: Store = new MemoryStore()) {
     }
   });
 
+
+  // AUTENTICACAO ADMINISTRATIVA RH
+
+  const rhSessions = new Map<string, number>();
+
+  let rhFailedAttempts = 0;
+  let rhBlockedUntil = 0;
+
+  function secureEqual(a: string, b: string) {
+    const x = createHash("sha256").update(a).digest();
+    const y = createHash("sha256").update(b).digest();
+    return timingSafeEqual(x, y);
+  }
+
+  app.post("/api/admin/login", (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+
+    const password = process.env.RH_ADMIN_PASSWORD;
+
+    if (!password || password.length < 16) {
+      return res.status(503).json({
+        error: "Acesso administrativo ainda nao configurado."
+      });
+    }
+
+    const now = Date.now();
+
+    if (now < rhBlockedUntil) {
+      return res.status(429).json({
+        error: "Muitas tentativas. Aguarde 15 minutos."
+      });
+    }
+
+    const supplied = typeof req.body.password === "string"
+      ? req.body.password : "";
+
+    if (!secureEqual(supplied, password)) {
+      rhFailedAttempts++;
+
+      if (rhFailedAttempts >= 5) {
+        rhBlockedUntil = now + 15 * 60 * 1000;
+        rhFailedAttempts = 0;
+      }
+
+      return res.status(401).json({
+        error: "Senha incorreta."
+      });
+    }
+
+    rhFailedAttempts = 0;
+
+    for (const [key, expires] of rhSessions) {
+      if (expires <= now) rhSessions.delete(key);
+    }
+
+    if (rhSessions.size >= 20) {
+      return res.status(429).json({
+        error: "Limite de sessoes administrativas atingido."
+      });
+    }
+
+    const token = "RH-SESSION:" +
+      randomBytes(32).toString("hex");
+
+    rhSessions.set(token, now + 12 * 60 * 60 * 1000);
+
+    res.json({ token });
+  });
+
+  app.post("/api/admin/logout", (req, res) => {
+    const token = req.headers.authorization?.slice(7);
+
+    if (token) rhSessions.delete(token);
+
+    res.json({ ok: true });
+  });
+
   async function verifyRh(req: express.Request, res: express.Response, next: express.NextFunction) {
     if (process.env.NODE_ENV === "test") {
       (req as any).rhId = "test-admin";
+      return next();
+    }
+
+
+    const sessionHeader = req.headers.authorization;
+
+    if (sessionHeader?.startsWith("Bearer RH-SESSION:")) {
+      const token = sessionHeader.slice(7);
+      const expires = rhSessions.get(token);
+
+      if (!expires || expires <= Date.now()) {
+        rhSessions.delete(token);
+
+        return res.status(401).json({
+          error: "Sessao expirada. Entre novamente."
+        });
+      }
+
+      (req as any).rhId = "rh-admin";
+      (req as any).rhDemo = false;
+
       return next();
     }
 
@@ -51,27 +150,12 @@ export function createApp(store: Store = new MemoryStore()) {
       (req as any).rhDemo = true;
       return next();
     }
-    const header = req.headers.authorization;
-    if (!header?.startsWith("Bearer ")) return res.status(401).json({ error: "Authentication required" });
-    if (!config.entra.tenantId || !config.entra.clientId || !config.entra.jwksUri) {
-      return res.status(503).json({ error: "Microsoft Entra ID is not configured" });
-    }
-    try {
-      const token = header.slice(7);
-      const unverified = jwt.decode(token, { complete: true });
-      if (!unverified?.header.kid) throw new Error("Invalid token");
-      const client = jwksRsa({ jwksUri: config.entra.jwksUri, cache: true });
-      const signingKey = await client.getSigningKey(unverified.header.kid);
-      const payload = jwt.verify(token, signingKey.getPublicKey(), {
-        audience: config.entra.clientId,
-        issuer: `https://login.microsoftonline.com/${config.entra.tenantId}/v2.0`
-      });
-      (req as any).rhId = typeof payload === "object" ? payload.sub || payload.oid : "unknown";
-      next();
-    } catch {
-      res.status(401).json({ error: "Invalid or expired administrative token" });
-    }
+
+    return res.status(401).json({
+      error: "Acesso administrativo nao autorizado."
+    });
   }
+
 
   function requireAgent(req: express.Request, res: express.Response, next: express.NextFunction) {
     const token = req.headers["x-agent-token"];
@@ -101,6 +185,171 @@ export function createApp(store: Store = new MemoryStore()) {
     });
   });
 
+
+  // RECRUTAMENTO DE AGENTES SECRETOS
+
+
+  app.get("/api/admin/registration", verifyRh, async (req, res, next) => {
+    try {
+      res.setHeader("Cache-Control", "no-store");
+
+      if ((req as any).rhDemo) {
+        return res.status(403).json({
+          error: "Indisponivel no modo demo."
+        });
+      }
+
+      if (!(store instanceof SupabaseStore)) {
+        return res.status(503).json({
+          error: "Banco de dados indisponivel."
+        });
+      }
+
+      const open = await store.getRegistrationStatus();
+      const available = await store.availableCodenames();
+
+      res.json({
+        open,
+        total: 60,
+        available: available.length,
+        registered: 60 - available.length
+      });
+
+    } catch (error) { next(error); }
+  });
+
+  app.post("/api/admin/registration", verifyRh, async (req, res, next) => {
+    try {
+      res.setHeader("Cache-Control", "no-store");
+
+      if ((req as any).rhDemo) {
+        return res.status(403).json({
+          error: "Indisponivel no modo demo."
+        });
+      }
+
+      if (!(store instanceof SupabaseStore)) {
+        return res.status(503).json({
+          error: "Banco de dados indisponivel."
+        });
+      }
+
+      if (typeof req.body.open !== "boolean") {
+        return res.status(400).json({
+          error: "Status invalido."
+        });
+      }
+
+      await store.setRegistrationStatus(req.body.open);
+
+      await store.audit(
+        req.body.open
+          ? "registration_opened"
+          : "registration_closed",
+        (req as any).rhId
+      );
+
+      res.json({ open: req.body.open });
+
+    } catch (error) { next(error); }
+  });
+
+  app.get("/api/register/codenames", async (_req, res, next) => {
+    try {
+      res.setHeader("Cache-Control", "no-store");
+
+      if (!(store instanceof SupabaseStore)) {
+        return res.status(503).json({
+          error: "Cadastro indisponivel"
+        });
+      }
+
+      const codenames = await store.availableCodenames();
+
+      res.json({
+        open: (await store.getRegistrationStatus()),
+        total: 60,
+        available: codenames.length,
+        codenames
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/register", async (req, res, next) => {
+    try {
+      res.setHeader("Cache-Control", "no-store");
+
+      if ((!(store instanceof SupabaseStore) || !(await store.getRegistrationStatus()))) {
+        return res.status(403).json({
+          error: "Inscricoes encerradas ou ainda nao iniciadas."
+        });
+      }
+
+      if (!(store instanceof SupabaseStore)) {
+        return res.status(503).json({
+          error: "Cadastro indisponivel"
+        });
+      }
+
+      const realName = typeof req.body.realName === "string"
+        ? req.body.realName.trim()
+        : "";
+
+      const codename = typeof req.body.codename === "string"
+        ? req.body.codename.trim()
+        : "";
+
+      if (realName.length < 3 || realName.length > 150) {
+        return res.status(400).json({
+          error: "Informe seu nome completo."
+        });
+      }
+
+      if (!codename || codename.length > 80) {
+        return res.status(400).json({
+          error: "Escolha seu agente secreto."
+        });
+      }
+
+      const agent = await store.registerAgent(
+        realName,
+        codename
+      );
+
+      res.status(201).json({
+        codename: agent.codename,
+        token: agent.token,
+        color: agent.color
+      });
+
+    } catch (error: any) {
+      
+      if (error.message?.includes("Inscricoes encerradas")) {
+        return res.status(403).json({
+          error: "Inscricoes encerradas."
+        });
+      }
+
+      if (error.message?.includes("Codinome indisponivel")) {
+        return res.status(409).json({
+          error: "Este agente ja foi escolhido. Selecione outro."
+        });
+      }
+
+      if (error.message?.includes("Codinome invalido")) {
+        return res.status(400).json({
+          error: "Agente secreto invalido."
+        });
+      }
+
+      return res.status(500).json({
+        error: "Nao foi possivel concluir o cadastro."
+      });
+    }
+  });
+
   app.get("/api/agent/mission", requireAgent, async (req, res, next) => {
     try {
       const agent = (req as any).agent;
@@ -109,7 +358,19 @@ export function createApp(store: Store = new MemoryStore()) {
         ...scene,
         description: scene.number === 5 ? scene.description.replace("{{COR}}", agent.color) : scene.description
       }));
-      res.json({ ...summary, scenes: personalizedScenes });
+      res.setHeader("Cache-Control", "no-store");
+
+      res.json({
+        ...summary,
+        agent: {
+          id: agent.id,
+          codename: agent.codename,
+          color: agent.color,
+          active: agent.active,
+          isDemo: agent.isDemo
+        },
+        scenes: personalizedScenes
+      });
     } catch (error) { next(error); }
   });
 
@@ -168,7 +429,16 @@ export function createApp(store: Store = new MemoryStore()) {
       const visible = (req as any).rhDemo
         ? evidence.filter(e => e.agentId === "00000000-0000-4000-8000-000000000001")
         : evidence;
-      const enriched = await Promise.all(visible.map(async e => ({ ...e, codename: (await store.getAgent(e.agentId))?.codename })));
+      const enriched = await Promise.all(
+        visible.map(async e => {
+          const agent = await store.getAgent(e.agentId);
+          return {
+            ...e,
+            codename: agent?.codename,
+            realName: agent?.realName
+          };
+        })
+      );
       res.json(enriched);
     } catch (error) { next(error); }
   });
@@ -182,21 +452,28 @@ export function createApp(store: Store = new MemoryStore()) {
       const agents = (req as any).rhDemo
         ? (demoAgent ? [demoAgent] : [])
         : await store.listAgents();
-      res.json(await Promise.all(agents.map(async agent => ({ ...agent, token: undefined, ...(await store.summary(agent.id)) }))));
+      res.json(await Promise.all(
+        agents.map(async agent => {
+          const summary = await store.summary(agent.id);
+          return {
+            ...agent,
+            token: undefined,
+            ...summary,
+            agent: {
+              ...summary.agent,
+              token: undefined
+            }
+          };
+        })
+      ));
     } catch (error) { next(error); }
   });
 
-  app.post("/api/admin/agents", verifyRh, async (req, res, next) => {
-    if ((req as any).rhDemo) {
-      return res.status(403).json({ error: "Indisponivel no modo demo" });
-    }
 
-    try {
-      const codename = String(req.body.codename || "").trim();
-      if (!codename) return res.status(400).json({ error: "Codename is required" });
-      const agent = await store.createAgent(codename);
-      res.status(201).json(agent);
-    } catch (error) { next(error); }
+  app.post("/api/admin/agents", verifyRh, (_req, res) => {
+    res.status(403).json({
+      error: "Utilize o cadastro coletivo de agentes."
+    });
   });
 
   app.post("/api/admin/agents/:id/status", verifyRh, async (req, res, next) => {
@@ -226,6 +503,56 @@ export function createApp(store: Store = new MemoryStore()) {
       if (status === "rejected" && !String(req.body.reason || "").trim()) return res.status(400).json({ error: "A rejection reason is required" });
       const evidence = await store.reviewEvidence(String(req.params.id), status, (req as any).rhId, req.body.reason);
       res.json(evidence);
+    } catch (error) { next(error); }
+  });
+
+
+  app.post("/api/admin/agents/:id/recover", verifyRh, async (req, res, next) => {
+    try {
+      res.setHeader("Cache-Control", "no-store");
+
+      if ((req as any).rhDemo) {
+        return res.status(403).json({
+          error: "Indisponivel no modo demo."
+        });
+      }
+
+      if (!(store instanceof SupabaseStore)) {
+        return res.status(503).json({
+          error: "Recuperacao indisponivel."
+        });
+      }
+
+      const id = String(req.params.id);
+      const agent = await store.getAgent(id);
+
+      if (!agent || agent.isDemo || !agent.active) {
+        return res.status(400).json({
+          error: "Agente inexistente ou bloqueado."
+        });
+      }
+
+      const token = await store.recoverAgentAccess(id);
+
+      const url =
+        "https://afya-gta-operacao-confra.onrender.com/mission#token=" +
+        encodeURIComponent(token);
+
+      const dataUrl = await QRCode.toDataURL(url);
+
+      await store.audit(
+        "recover_agent_access",
+        (req as any).rhId,
+        undefined,
+        id
+      );
+
+      res.json({
+        codename: agent.codename,
+        url,
+        dataUrl
+      });
+
     } catch (error) { next(error); }
   });
 
