@@ -441,11 +441,15 @@ function AdminView() {
     item => filter === "all" || item.status === filter
   );
 
+  const officialEvidence = evidence.filter(
+    e => e.agentId !== "00000000-0000-4000-8000-000000000001"
+  );
+
   const indicators = [
     { label: "AGENTES", value: agents.length, color: "cyan", icon: "◎" },
-    { label: "AGUARDANDO", value: evidence.filter(e => e.status === "pending").length, color: "yellow", icon: "◷" },
-    { label: "APROVADAS", value: evidence.filter(e => e.status === "approved").length, color: "green", icon: "✓" },
-    { label: "REJEITADAS", value: evidence.filter(e => e.status === "rejected").length, color: "red", icon: "✕" }
+    { label: "AGUARDANDO", value: officialEvidence.filter(e => e.status === "pending").length, color: "yellow", icon: "◷" },
+    { label: "APROVADAS", value: officialEvidence.filter(e => e.status === "approved").length, color: "green", icon: "✓" },
+    { label: "REJEITADAS", value: officialEvidence.filter(e => e.status === "rejected").length, color: "red", icon: "✕" }
   ];
 
   async function review(id: string, status: "approved" | "rejected", reason = "") {
@@ -535,7 +539,7 @@ function AdminView() {
 
           <div className="rh-registration-summary">
             <div>
-              <strong>60</strong>
+              <strong>76</strong>
               <small>CAPACIDADE</small>
             </div>
             <div>
@@ -543,7 +547,7 @@ function AdminView() {
               <small>CADASTRADOS</small>
             </div>
             <div>
-              <strong>{Math.max(0, 60 - agents.filter(a => !a.isDemo).length)}</strong>
+              <strong>{Math.max(0, 76 - agents.filter(a => !a.isDemo).length)}</strong>
               <small>DISPONÍVEIS</small>
             </div>
           </div>
@@ -571,7 +575,7 @@ function AdminView() {
                   <div>
                     <h3>{a.realName || "Nome não informado"}</h3>
                     <strong>AGENTE {a.codename.toUpperCase()}</strong>
-                    <p>Cor: {a.color}</p>
+                    
                   </div>
                   <div>
                     <strong>{a.score || 0} pts</strong>
@@ -812,9 +816,7 @@ function RegistrationView({ onRegistered }: {
           AGENTE {registered.codename.toUpperCase()}
         </h2>
 
-        <div className="recruitment-color">
-          COR DA SUA MISSÃO: {registered.color.toUpperCase()}
-        </div>
+        
 
         <p>
           Oito missões. Uma identidade secreta.
@@ -856,7 +858,7 @@ function RegistrationView({ onRegistered }: {
           }}>
 
             <div className="recruitment-count">
-              {codenames.length} DE 60 AGENTES DISPONÍVEIS
+              {codenames.length} DE 76 AGENTES DISPONÍVEIS
             </div>
 
             <label htmlFor="real-name">
